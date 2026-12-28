@@ -252,7 +252,7 @@ class Updater(metaclass=abc.ABCMeta):
 
         # Clone the repository
         self.run_command(f"git clone --depth 1 {self.fork.html_url}")
-        os.chdir(self.repo.name)
+        os.chdir(self.fork.name)
 
         # Update to the latest upstream's default branch (usually "main")
         self.run_command(f"git remote add upstream {self.repo.html_url}")

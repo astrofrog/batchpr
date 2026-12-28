@@ -1,3 +1,5 @@
+from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 import pytest
@@ -77,6 +79,27 @@ def test_author_name_with_email():
 
 def test_draft_option():
     assert ConcreteUpdater("token", draft=True).draft is True
+
+
+def test_clone_fork_with_different_name(tmp_path, monkeypatch):
+    updater = ConcreteUpdater("token")
+    updater.repo = SimpleNamespace(
+        name="project", html_url="https://github.com/org/project", default_branch="main"
+    )
+    updater.fork = SimpleNamespace(
+        name="my-project", html_url="https://github.com/user/my-project"
+    )
+    updater.run_command = mock.Mock(return_value="")
+
+    # Simulate the directory created by git clone and restore cwd after the test.
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "my-project").mkdir()
+    updater.clone_fork()
+
+    assert Path.cwd() == tmp_path / "my-project"
+    updater.run_command.assert_any_call(
+        "git remote add upstream https://github.com/org/project"
+    )
 
 
 def test_run_accepts_single_repository_as_string():
